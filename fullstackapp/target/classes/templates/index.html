@@ -1,0 +1,35 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My app</title>
+    <style>
+        body { background-color: lightpink; }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <p>Please enter customer details below.</p>
+
+    <form th:action="@{/create}" method="post">
+    <input type="text" name="name" placeholder="Name" th:value="${customer.name}" required />
+    <input type="email" name="email" placeholder="Email" th:value="${customer.email}" required />
+    <button type="submit">Add</button>
+</form>
+
+<h3>Search:</h3> <form th:action="@{/search}" method="get">
+    <input type="text" name="query" placeholder="Search by name" required />
+    <button type="submit">Search</button>  </form>
+
+    <h3>Delete by Name:</h3>
+    <form th:action="@{/delete}" method="post">
+        <input type="text" name="name" placeholder="Name to delete" required />
+        <button type="submit">Delete</button>
+    </form>
+
+<ul>
+    <li th:each="c : ${customers}">
+        <span th:text="${c.name}"></span>  
+        (Email: <span th:text="${c.email}"></span> )
+    </li>
+</ul>
+</body>
+</html>
