@@ -1,0 +1,11 @@
+.gitkeep
+DuckHuntPNGs/duck_flying_16_aug_brightness_1.png
+DuckHuntPNGs/duck_shot_24_aug_brightness_1.png
+DuckHuntPNGs/duck_shot_48_aug_brightness_1.png
+DuckHuntPNGs/duckhit.png
+DuckHuntPNGs/duckhuntbackground.png
+DuckHuntPNGs/duckwingsdown.png
+DuckHuntPNGs/duckwingsup.png
+DuckHuntPNGs/flyingduckblack.png
+DuckHuntPNGs/flyingduckred.png
+DuckHuntPNGs/reticle.png
