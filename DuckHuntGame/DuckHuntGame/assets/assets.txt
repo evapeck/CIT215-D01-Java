@@ -1,0 +1,8 @@
+.gitkeep
+duckfalling.ogg
+duckhit.png
+duckhuntbackground.png
+duckquack.mp3
+flyingduckred.png
+reticle.png
+shotgun.mp3
