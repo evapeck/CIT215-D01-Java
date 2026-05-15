@@ -18,7 +18,6 @@ public class Ducks extends Sprite {
         private boolean remove = false;
         private float minSpeed = 0.5f;
         private Sound quackSound;
-    
 
     public Ducks(float x, float y, float speed) {
         super(new Texture(Gdx.files.internal("flyingduckred.png")));
@@ -60,11 +59,13 @@ public class Ducks extends Sprite {
          translateX(velocityX * delta);
          translateY(velocityY * delta);
 
-       if (this.getY() < 0 || this.getY()  > v.getWorldHeight() - this.getHeight() ) 
+       if (this.getY() <= 0 || this.getY()  > v.getWorldHeight() - this.getHeight() ) 
              velocityY = -velocityY;  // reverse direction at 0 and worldHeight
+            setY(Math.max(0,
+            Math.min(getY(), v.getWorldHeight() - getHeight())));
 
        
-        if (this.getX() < 0 || this.getX() > v.getWorldWidth() - this.getWidth()) {
+        if (this.getX() <= 0 || this.getX() > v.getWorldWidth() - this.getWidth()) {
              velocityX = -velocityX;  // reverse direction at 0 and worldWidth
              setX(Math.max(0, Math.min(getX(), v.getWorldWidth() - getWidth()))); // keep within horizontal bounds
              this.setFlip(velocityX < 0, false); // Flip horizontally based on direction

@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -19,14 +20,17 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main implements ApplicationListener {
 
-private Texture backgroundImage;
-private Sprite background;
-private SpriteBatch batch;
-private FitViewport viewport;
-private ArrayList<Ducks> ducks;
-private Player reticle;
-private BitmapFont font;
-private int wave = 1;
+    private Texture backgroundImage;
+    private Sprite background;
+    private SpriteBatch batch;
+    private FitViewport viewport;
+    private ArrayList<Ducks> ducks;
+    private Player reticle;
+    private BitmapFont font;
+    private int wave = 1;
+    private float timer = 30f;
+    private boolean gameOver = false;
+    private ShapeRenderer shapeRenderer;
 
     @Override
     public void create() {
@@ -40,6 +44,7 @@ private int wave = 1;
          reticle = new Player(viewport, ducks);
          batch = new SpriteBatch();  
          font = new BitmapFont();
+         shapeRenderer = new ShapeRenderer();
          Gdx.graphics.setSystemCursor(Cursor.SystemCursor.None);
     }
 
@@ -55,6 +60,7 @@ private int wave = 1;
 
     @Override
     public void render() {
+         float delta =  Gdx.graphics.getDeltaTime();
          ScreenUtils.clear(Color.BLACK); 
          viewport.apply();                
          batch.setProjectionMatrix(viewport.getCamera().combined); 
@@ -64,17 +70,33 @@ private int wave = 1;
              duck.update(viewport);
              if (duck.shouldRemove()) {
                  iterator.remove();
-             }
+            }
          }
-         if (ducks.isEmpty()) {
+         if (ducks.isEmpty() && !gameOver) {
              wave++;
-             spawnWave(wave); // Spawn a new wave when all ducks are gone
+             spawnWave(wave);
+             timer = 30f; // Reset timer for next wave
          }
          // Update reticle position to follow mouse
          Vector3 mouse = new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
          viewport.unproject(mouse);
          reticle.setCenter(mouse.x, mouse.y);
          reticle.input();
+         if (!ducks.isEmpty()) {
+            timer -= delta;
+        }
+        if (timer <= 0) {
+            timer = 0;
+            ducks.clear();
+            gameOver = true;
+        }
+        if (gameOver && Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.SPACE)) {
+            // Reset game state
+            wave = 1;
+            timer = 30f;
+            gameOver = false;
+            spawnWave(wave);
+        }
          batch.begin();
          background.draw(batch); // background first!  
          for (Ducks duck : ducks) {
@@ -92,6 +114,7 @@ private int wave = 1;
             );
 
         batch.begin();
+        font.setColor(Color.WHITE);
         font.draw(batch,
             "Ducks Hit: " + reticle.getScore(),
             20,
@@ -100,8 +123,36 @@ private int wave = 1;
             "Wave: " + wave,
             20,
             Gdx.graphics.getHeight() - 50);
+        if (timer <= 10) {
+            font.setColor(Color.RED);
+        } else {
+            font.setColor(Color.BLACK);
+        }
+        font.draw(batch,
+            "Time Left: " + (int)timer,
+            20,
+            Gdx.graphics.getHeight() - 80);
         batch.end();
-                
+        if (gameOver) {
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+            shapeRenderer.setColor(Color.WHITE);
+
+            // x, y, width, height
+            shapeRenderer.rect(220, 190, 200, 75);
+
+            shapeRenderer.end();
+            batch.begin();
+            font.setColor(Color.RED);
+            font.draw(batch, 
+                "GAME OVER", 
+                275,
+                250);
+            font.draw(batch,
+                 "Press SPACE to restart",
+                 245,
+                 220);
+            batch.end();
+        }       
     }
 
     @Override
@@ -140,4 +191,6 @@ private int wave = 1;
             ));
         }
     }
+
+
 }
